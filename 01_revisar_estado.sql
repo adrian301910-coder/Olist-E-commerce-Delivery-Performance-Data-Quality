@@ -1,6 +1,5 @@
 -- Olist: retomar el proyecto y comprobar el estado de los pedidos.
 -- Estas consultas solo leen datos; no crean ni modifican tablas.
--- Última evidencia previa: customers, customers_staging y orders_staging.
 
 -- 1. Seleccionar la base usada en el proyecto.
 USE olist_portfolio;
