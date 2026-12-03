@@ -1,0 +1,47 @@
+-- Paso 23: tasa de recompra (repeat purchase rate).
+-- Solo lectura.
+-- customer_id cambia en cada pedido; customer_unique_id identifica a la persona.
+-- Por eso se agrupa por customer_unique_id para contar cuántos pedidos hizo cada cliente.
+
+-- A) Resumen: clientes únicos, clientes que volvieron a comprar y tasa de recompra.
+WITH pedidos_por_cliente AS (
+    SELECT
+        c.customer_unique_id,
+        COUNT(o.order_id) AS pedidos
+    FROM olist_portfolio.orders AS o
+    JOIN olist_portfolio.customers AS c
+        ON o.customer_id = c.customer_id
+    GROUP BY c.customer_unique_id
+)
+SELECT
+    COUNT(*) AS clientes_unicos,
+    SUM(pedidos) AS pedidos_totales,
+    SUM(pedidos > 1) AS clientes_con_recompra,
+    ROUND(100.0 * SUM(pedidos > 1) / COUNT(*), 2) AS tasa_recompra_pct,
+    MAX(pedidos) AS max_pedidos_un_cliente
+FROM pedidos_por_cliente;
+
+-- B) Distribución: cuántos clientes hicieron 1, 2, 3 o 4+ pedidos.
+WITH pedidos_por_cliente AS (
+    SELECT
+        c.customer_unique_id,
+        COUNT(o.order_id) AS pedidos
+    FROM olist_portfolio.orders AS o
+    JOIN olist_portfolio.customers AS c
+        ON o.customer_id = c.customer_id
+    GROUP BY c.customer_unique_id
+)
+SELECT
+    CASE WHEN pedidos >= 4 THEN '4 o más' ELSE CAST(pedidos AS CHAR) END AS pedidos_por_cliente,
+    COUNT(*) AS clientes,
+    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS porcentaje_clientes
+FROM pedidos_por_cliente
+GROUP BY CASE WHEN pedidos >= 4 THEN '4 o más' ELSE CAST(pedidos AS CHAR) END
+ORDER BY MIN(pedidos);
+
+-- Resultado esperado con el CSV original de Olist (todos los estados de pedido):
+-- A) 96096 clientes únicos, 99441 pedidos, 2997 con recompra, 3.12 %, máximo 17 pedidos.
+-- B) 1 pedido: 93099 | 2: 2745 | 3: 203 | 4 o más: 49.
+-- Lectura: casi 97 % de los clientes compró una sola vez. En e-commerce la recompra
+-- es clave porque conseguir un cliente nuevo suele costar más que retener uno.
+-- Este dato describe el comportamiento observado; no explica por qué no vuelven.
