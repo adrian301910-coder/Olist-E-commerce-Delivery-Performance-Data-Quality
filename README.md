@@ -1,4 +1,4 @@
-# Olist-E-commerce-Delivery-Performance-Data-Quality
+# Olist E-commerce: Delivery Performance & Data Quality
 
 End-to-end analysis of 99,441 orders from Olist, a Brazilian e-commerce marketplace: data cleaning and validation in **MySQL**, an interactive **Power BI** dashboard with **DAX**, and a reconciliation page to check that the dashboard matches SQL.
 
@@ -32,7 +32,7 @@ Records were documented, not deleted. Each metric defines which orders it can fa
 
 ## Approach
 
-1. **Load:** raw CSVs into staging tables, all columns as text.
+1. **Load:** CSVs into staging tables, all columns as text.
 2. **Clean:** trim text, restore ZIP codes, convert dates from text to `DATETIME` and confirm no values were lost (scripts `00`–`09`).
 3. **Validate:** row counts, unique keys, the customer join, and date order (scripts `10`–`14`).
 4. **Analyze:** delivery time, on-time rate, late orders by state and delay distribution (scripts `15`–`21`).
